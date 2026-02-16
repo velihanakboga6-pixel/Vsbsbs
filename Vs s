@@ -1,0 +1,145 @@
+-- [[ FLY V3 - MINKY EDITION ]] --
+-- Stil: Google Modern Clean
+-- Kontrol: Sadece hareket tuşlarıyla uçuş (Manual Drive)
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FlyButton = Instance.new("TextButton")
+local SpeedLabel = Instance.new("TextLabel")
+local PlusBtn = Instance.new("TextButton")
+local MinusBtn = Instance.new("TextButton")
+local CloseBtn = Instance.new("TextButton")
+
+-- GUI Modernizasyon (Google Tarzı Beyaz/Soft Temalı)
+ScreenGui.Parent = game.CoreGui
+MainFrame.Name = "Minky_Fly"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255) -- Temiz Beyaz
+MainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
+MainFrame.Size = UDim2.new(0, 240, 0, 180)
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+-- Gölgelendirme Efekti (Hafif)
+local Shadow = Instance.new("Frame", MainFrame)
+Shadow.Size = UDim2.new(1, 4, 1, 4)
+Shadow.Position = UDim2.new(0, -2, 0, -2)
+Shadow.BackgroundColor3 = Color3.new(0,0,0)
+Shadow.BackgroundTransparency = 0.9
+Shadow.ZIndex = -1
+Instance.new("UICorner", Shadow).CornerRadius = UDim.new(0, 12)
+
+-- Başlık (Minky)
+Title.Parent = MainFrame
+Title.Text = "MINKY FLY V3"
+Title.Size = UDim2.new(1, 0, 0.25, 0)
+Title.TextColor3 = Color3.fromRGB(66, 133, 244) -- Google Mavisi
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.BackgroundTransparency = 1
+
+-- Kapatma (X)
+CloseBtn.Parent = MainFrame
+CloseBtn.Text = "×"
+CloseBtn.Position = UDim2.new(0.82, 0, 0.05, 0)
+CloseBtn.Size = UDim2.new(0.12, 0, 0.15, 0)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(234, 67, 53) -- Google Kırmızısı
+CloseBtn.TextColor3 = Color3.new(1,1,1)
+CloseBtn.TextSize = 20
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(1, 0)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- Uçma Butonu
+FlyButton.Parent = MainFrame
+FlyButton.Text = "Uçuşu Başlat"
+FlyButton.Position = UDim2.new(0.1, 0, 0.35, 0)
+FlyButton.Size = UDim2.new(0.8, 0, 0.25, 0)
+FlyButton.BackgroundColor3 = Color3.fromRGB(66, 133, 244)
+FlyButton.TextColor3 = Color3.new(1,1,1)
+FlyButton.Font = Enum.Font.Gotham
+Instance.new("UICorner", FlyButton).CornerRadius = UDim.new(0, 8)
+
+-- Hız Kontrol Paneli
+SpeedLabel.Parent = MainFrame
+SpeedLabel.Text = "Hız: 50"
+SpeedLabel.Position = UDim2.new(0, 0, 0.7, 0)
+SpeedLabel.Size = UDim2.new(1, 0, 0.2, 0)
+SpeedLabel.TextColor3 = Color3.fromRGB(90, 90, 90)
+SpeedLabel.Font = Enum.Font.GothamMedium
+SpeedLabel.BackgroundTransparency = 1
+
+PlusBtn.Parent = MainFrame
+PlusBtn.Text = "+"
+PlusBtn.Position = UDim2.new(0.75, 0, 0.7, 0)
+PlusBtn.Size = UDim2.new(0.15, 0, 0.2, 0)
+PlusBtn.BackgroundColor3 = Color3.fromRGB(52, 168, 83) -- Google Yeşili
+PlusBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", PlusBtn)
+
+MinusBtn.Parent = MainFrame
+MinusBtn.Text = "-"
+MinusBtn.Position = UDim2.new(0.1, 0, 0.7, 0)
+MinusBtn.Size = UDim2.new(0.15, 0, 0.2, 0)
+MinusBtn.BackgroundColor3 = Color3.fromRGB(251, 188, 5) -- Google Sarısı
+MinusBtn.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", MinusBtn)
+
+-- UÇUŞ MOTORU (Manual Drive)
+local plr = game.Players.LocalPlayer
+local mouse = plr:GetMouse()
+local flying = false
+local speed = 50
+
+PlusBtn.MouseButton1Click:Connect(function()
+    speed = speed + 10
+    SpeedLabel.Text = "Hız: " .. speed
+end)
+
+MinusBtn.MouseButton1Click:Connect(function()
+    if speed > 10 then
+        speed = speed - 10
+        SpeedLabel.Text = "Hız: " .. speed
+    end
+end)
+
+FlyButton.MouseButton1Click:Connect(function()
+    flying = not flying
+    local char = plr.Character
+    local root = char:WaitForChild("HumanoidRootPart")
+    local hum = char:WaitForChild("Humanoid")
+
+    if flying then
+        FlyButton.Text = "Uçuşu Durdur"
+        FlyButton.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
+        hum.PlatformStand = true
+        
+        local bg = Instance.new("BodyGyro", root)
+        bg.P = 9e4
+        bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+        bg.cframe = root.CFrame
+        
+        local bv = Instance.new("BodyVelocity", root)
+        bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+        
+        task.spawn(function()
+            while flying do
+                local moveDir = hum.MoveDirection
+                if moveDir.Magnitude > 0 then
+                    bv.velocity = moveDir * speed
+                else
+                    bv.velocity = Vector3.new(0, 0.1, 0)
+                end
+                bg.cframe = CFrame.new(root.Position, root.Position + mouse.Hit.lookVector)
+                task.wait()
+            end
+            bg:Destroy()
+            bv:Destroy()
+            hum.PlatformStand = false
+        end)
+    else
+        FlyButton.Text = "Uçuşu Başlat"
+        FlyButton.BackgroundColor3 = Color3.fromRGB(66, 133, 244)
+    end
+end)
